@@ -204,3 +204,70 @@ def structure_aware_parent_child_chunk(
 
     flush()
     return parents, children
+
+CHUNKING_STRATEGIES = {
+    "fixed_180_0": {"type": "fixed", "chunk_size": 180, "overlap": 0},
+    "fixed_180_30": {"type": "fixed", "chunk_size": 180, "overlap": 30},
+    "fixed_750_0": {"type": "fixed", "chunk_size": 750, "overlap": 0},
+    "fixed_750_125": {"type": "fixed", "chunk_size": 750, "overlap": 125},
+    "parent_child": {
+        "type": "parent_child",
+        "parent_tokens": 750,
+        "child_tokens": 180,
+        "child_overlap": 30,
+    },
+}
+
+DEFAULT_STRATEGY = "parent_child"
+
+
+def chunk_document(
+    doc_id: str,
+    markdown_text: str,
+    strategy: str = DEFAULT_STRATEGY,
+) -> Tuple[List[ParentChunk], List[ChildChunk]]:
+    """Run a registered chunking strategy and return a unified (parents, children) pair."""
+    if strategy not in CHUNKING_STRATEGIES:
+        valid = ", ".join(CHUNKING_STRATEGIES.keys())
+        raise ValueError(f"Unknown strategy '{strategy}'. Valid options: {valid}")
+
+    cfg = CHUNKING_STRATEGIES[strategy]
+    if cfg["type"] == "parent_child":
+        return structure_aware_parent_child_chunk(
+            doc_id=doc_id,
+            markdown_text=markdown_text,
+            parent_tokens=cfg["parent_tokens"],
+            child_tokens=cfg["child_tokens"],
+            child_overlap=cfg["child_overlap"],
+        )
+
+    raw_chunks = fixed_token_chunk(
+        markdown_text,
+        chunk_size=cfg["chunk_size"],
+        overlap=cfg["overlap"],
+    )
+    parents: List[ParentChunk] = []
+    children: List[ChildChunk] = []
+    for idx, text in enumerate(raw_chunks):
+        toks = _count_tokens(text)
+        parent_id = f"{doc_id}_{strategy}_p{idx}"
+        parents.append(
+            ParentChunk(
+                parent_id=parent_id,
+                doc_id=doc_id,
+                section_path="Fixed",
+                text=text,
+                token_count=toks,
+            )
+        )
+        children.append(
+            ChildChunk(
+                child_id=f"{parent_id}_c0",
+                parent_id=parent_id,
+                doc_id=doc_id,
+                section_path="Fixed",
+                text=text,
+                token_count=toks,
+            )
+        )
+    return parents, children

@@ -1,5 +1,6 @@
 import tiktoken
-from rag_bench.chunking import fixed_token_chunk, structure_aware_parent_child_chunk
+import pytest
+from rag_bench.chunking import fixed_token_chunk, structure_aware_parent_child_chunk, CHUNKING_STRATEGIES, chunk_document
 
 ENC = tiktoken.get_encoding("cl100k_base")
 
@@ -33,3 +34,15 @@ def test_structure_aware_preserves_code_blocks_and_tables():
     combined_parents = "\n".join(p.text for p in parents)
     assert "| Free | 60 | 10 |" in combined_parents
     assert "def verify_limit" in combined_parents
+
+def test_chunk_document_supports_all_registered_strategies():
+    sample = "# Title\n\n" + ("FastAPI handles async routes cleanly. " * 40)
+    for name in CHUNKING_STRATEGIES:
+        parents, children = chunk_document("doc_1", sample, strategy=name)
+        assert len(parents) >= 1
+        assert len(children) >= len(parents)
+
+
+def test_chunk_document_rejects_unknown_strategy():
+    with pytest.raises(ValueError, match="Unknown strategy"):
+        chunk_document("doc_1", "# Title\n\nBody", strategy="invalid_mode")
