@@ -1,11 +1,11 @@
-numpy>=1.26.0
-tiktoken>=0.7.0
+numpy==2.5.5
+tiktoken==0.14.0
 psycopg[binary]>=3.2.0
 pgvector>=0.3.0
 redis>=5.0.0
-rank-bm25>=0.2.2
-fastembed>=0.4.0
+rank-bm25==0.2.2
+fastembed==0.10.0
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
-pydantic>=2.9.0
-pytest>=8.3.0
+pydantic==2.14.4
+pytest==9.2.0
