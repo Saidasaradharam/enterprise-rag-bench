@@ -1,5 +1,7 @@
 # enterprise-rag-bench
 
+[![CI](https://github.com/Saidasaradharam/enterprise-rag-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Saidasaradharam/enterprise-rag-bench/actions/workflows/ci.yml)
+
 An empirical benchmarking sandbox for RAG ingestion and retrieval pipelines, tested locally on 159 Markdown files from the FastAPI documentation. Every component is measured against simple baselines before adding complexity.
 
 ## Requirements & Setup
@@ -8,6 +10,7 @@ Tested on **Python 3.12.10** (Windows 11, CPU only).
 
 ```bash
 pip install -r requirements.txt
+pip install -e . --no-deps
 ```
 
 Clone the FastAPI documentation corpus at the exact commit used for these numbers:
@@ -24,21 +27,12 @@ git -C data/raw/fastapi_repo checkout 37949d8ed5ff3be17e3ef776e8dd41f991707001
 The 14 unit tests use a stub embedder and require no model download:
 
 ```bash
-# Bash / macOS / Linux
-export PYTHONPATH=src
-python -m pytest tests -v
-```
-
-```powershell
-# PowerShell (Windows)
-$env:PYTHONPATH = "src"
-python -m pytest tests -v
+python -m pytest -v
 ```
 
 ### 2. Reproduce Milestone 1 (Chunking Benchmark)
 
 ```bash
-# Set PYTHONPATH=src (Bash) or $env:PYTHONPATH = "src" (PowerShell) first
 python -m rag_bench.chunk_bench_cli
 ```
 
@@ -83,6 +77,8 @@ Wired up three retrievers side by side over the same 754 parent / 2,904 child ch
 
 ### Milestone 1: Fixed-Token vs. Structure-Aware Parent-Child Chunking
 
+![Markdown Chunking Benchmark](assets/chunking-benchmark.png)
+
 Compared fixed-token splitting (`tiktoken`) against a Markdown structure-aware parent-child chunker on the 159 FastAPI docs. Broken code blocks were measured by counting chunks with an odd number of triple-backtick fences.
 
 | Strategy | Total Chunks | Broken Code Chunks | Broken Rate |
@@ -103,8 +99,22 @@ Compared fixed-token splitting (`tiktoken`) against a Markdown structure-aware p
 
 ---
 
+## Project Structure
+
+```text
+enterprise-rag-bench/
+├── .github/workflows/ci.yml   # Automated pytest workflow
+├── assets/                    # Benchmark charts embedded in README
+├── src/rag_bench/             # Chunking, dense/BM25/RRF retrievers, and CLIs
+├── tests/                     # 14 offline unit tests (stub embedder)
+├── pyproject.toml             # Package config and pytest settings
+├── requirements.txt           # Pinned dependencies (Python 3.12.10)
+└── LICENSE                    # MIT License
+```
+
 ## Next Up
 
+- [ ] Build a golden query evaluation set (`eval/golden_queries.jsonl`) with `Hit@1`, `Hit@5`, `MRR@5`, and `Recall@10`
 - [ ] Tag `doc_type` metadata (`tutorial`, `reference`, `release_notes`) and benchmark pre-filtering
 - [ ] Strip MkDocs `{ #... }` anchors at ingest and add BM25 stopword cleanup
 - [ ] Add an ONNX Cross-Encoder reranker over top-20 RRF candidates
