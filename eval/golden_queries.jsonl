@@ -1,0 +1,20 @@
+{"id": "q01", "category": "exact_api", "query": "How do I use OAuth2PasswordBearer with scopes?", "expected_sources": ["advanced/security/oauth2-scopes.md"]}
+{"id": "q02", "category": "tutorial", "query": "How do I handle validation errors and return custom HTTP 422 JSON?", "expected_sources": ["tutorial/handling-errors.md"]}
+{"id": "q03", "category": "exact_api", "query": "How do I raise an HTTPException with custom headers?", "expected_sources": ["tutorial/handling-errors.md"]}
+{"id": "q04", "category": "tutorial", "query": "How do I create dependencies with yield for database session cleanup?", "expected_sources": ["tutorial/dependencies/dependencies-with-yield.md"]}
+{"id": "q05", "category": "exact_api", "query": "How do I use BackgroundTasks to send an email after returning a response?", "expected_sources": ["tutorial/background-tasks.md"]}
+{"id": "q06", "category": "tutorial", "query": "How do I configure CORSMiddleware to allow specific frontend origins?", "expected_sources": ["tutorial/cors.md"]}
+{"id": "q07", "category": "tutorial", "query": "How do I add custom HTTP middleware to measure request process time?", "expected_sources": ["tutorial/middleware.md"]}
+{"id": "q08", "category": "exact_api", "query": "How do I use response_model to filter out password fields from output?", "expected_sources": ["tutorial/response-model.md"]}
+{"id": "q09", "category": "exact_api", "query": "How do I upload files using UploadFile and File parameters?", "expected_sources": ["tutorial/request-files.md"]}
+{"id": "q10", "category": "tutorial", "query": "How do I test FastAPI endpoints using TestClient?", "expected_sources": ["tutorial/testing.md"]}
+{"id": "q11", "category": "tutorial", "query": "How do I structure a bigger FastAPI application using APIRouter?", "expected_sources": ["tutorial/bigger-applications.md"]}
+{"id": "q12", "category": "tutorial", "query": "How do I verify JWT tokens and hash passwords with OAuth2?", "expected_sources": ["tutorial/security/oauth2-jwt.md"]}
+{"id": "q13", "category": "exact_api", "query": "How do I receive form fields instead of JSON with Form?", "expected_sources": ["tutorial/request-forms.md"]}
+{"id": "q14", "category": "tutorial", "query": "How do I declare query parameters with validation constraints?", "expected_sources": ["tutorial/query-params-str-validations.md", "tutorial/query-params.md"]}
+{"id": "q15", "category": "advanced", "query": "How do I define startup and shutdown logic using a lifespan async context manager?", "expected_sources": ["advanced/lifespan.md"]}
+{"id": "q16", "category": "advanced", "query": "How do I build a WebSocket endpoint and handle WebSocketDisconnect?", "expected_sources": ["advanced/websockets.md"]}
+{"id": "q17", "category": "deployment", "query": "How do I build a Docker container image for FastAPI?", "expected_sources": ["deployment/docker.md"]}
+{"id": "q18", "category": "changelog", "query": "Which FastAPI release added support for Pydantic v2?", "expected_sources": ["release-notes.md"]}
+{"id": "q19", "category": "changelog", "query": "When did FastAPI introduce lifespan event handlers?", "expected_sources": ["release-notes.md"]}
+{"id": "q20", "category": "changelog", "query": "What changed in FastAPI 0.37.0 regarding validation errors?", "expected_sources": ["release-notes.md"]}
