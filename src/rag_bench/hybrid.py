@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 from rag_bench.bm25_index import BM25Index
 from rag_bench.embeddings import Embedder
@@ -26,6 +26,8 @@ def reciprocal_rank_fusion(
     rrf_k: int = 60,
     dense_weight: float = 1.0,
     sparse_weight: float = 1.0,
+    max_per_doc: Optional[int] = None,
+    doc_weight_fn: Optional[Callable[[str], float]] = None,
 ) -> List[FusedHit]:
     """Fuse dense and sparse parent-level rankings using weighted Reciprocal Rank Fusion."""
     if top_k <= 0:
@@ -67,10 +69,29 @@ def reciprocal_rank_fusion(
         entry["sparse_rank"] = rank
         entry["sparse_score"] = hit.score
 
-    ranked = sorted(
+    if doc_weight_fn is not None:
+        for entry in accum.values():
+            entry["rrf_score"] *= doc_weight_fn(entry["hit"].doc_id)
+
+    sorted_entries = sorted(
         accum.values(),
         key=lambda e: (-e["rrf_score"], e["hit"].parent_id),
-    )[:top_k]
+    )
+
+    if max_per_doc is not None and max_per_doc > 0:
+        ranked = []
+        doc_counts: Dict[str, int] = {}
+        for entry in sorted_entries:
+            d_id = entry["hit"].doc_id
+            count = doc_counts.get(d_id, 0)
+            if count >= max_per_doc:
+                continue
+            doc_counts[d_id] = count + 1
+            ranked.append(entry)
+            if len(ranked) == top_k:
+                break
+    else:
+        ranked = sorted_entries[:top_k]
 
     return [
         FusedHit(
@@ -99,6 +120,8 @@ class HybridRetriever:
         rrf_k: int = 60,
         dense_weight: float = 1.0,
         sparse_weight: float = 1.0,
+        max_per_doc: Optional[int] = None,
+        doc_weight_fn: Optional[Callable[[str], float]] = None,
     ) -> None:
         self.dense_index = dense_index
         self.sparse_index = sparse_index
@@ -106,6 +129,8 @@ class HybridRetriever:
         self.rrf_k = rrf_k
         self.dense_weight = dense_weight
         self.sparse_weight = sparse_weight
+        self.max_per_doc = max_per_doc
+        self.doc_weight_fn = doc_weight_fn
 
     def search(
         self,
@@ -133,5 +158,7 @@ class HybridRetriever:
             rrf_k=self.rrf_k,
             dense_weight=self.dense_weight,
             sparse_weight=self.sparse_weight,
+            max_per_doc=self.max_per_doc,
+            doc_weight_fn=self.doc_weight_fn,
         )
         return dense_hits[:top_k], sparse_hits[:top_k], fused_hits

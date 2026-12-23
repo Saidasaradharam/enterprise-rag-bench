@@ -1,0 +1,1163 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-23T07:04:53.603032+00:00",
+    "corpus_path": "data\\raw\\fastapi_repo\\docs\\en\\docs",
+    "corpus_commit": "37949d8ed5ff3be17e3ef776e8dd41f991707001",
+    "repo_commit": "7c498b6feb016bc9d76a43b1ea5f25f5ba892faf",
+    "queries_path": "eval\\golden_queries.jsonl",
+    "strategy": "parent_child",
+    "model": "BAAI/bge-small-en-v1.5",
+    "top_k": 10,
+    "candidate_parents": 20,
+    "bm25_clean": true,
+    "bm25_headings": false,
+    "exclude_release_notes": true,
+    "release_notes_weight": 1.0,
+    "max_per_doc": null,
+    "num_docs": 159,
+    "num_parents": 754,
+    "num_children": 2904,
+    "num_indexed_parents": 354,
+    "num_indexed_children": 1327,
+    "num_queries": 20
+  },
+  "summary": {
+    "dense": {
+      "count": 20,
+      "hit_at_1": 0.6,
+      "hit_at_5": 0.85,
+      "mrr_at_5": 0.725,
+      "recall_at_10": 0.85,
+      "p50_ms": 37.202199979219586,
+      "p95_ms": 49.03649998595938
+    },
+    "bm25": {
+      "count": 20,
+      "hit_at_1": 0.55,
+      "hit_at_5": 0.85,
+      "mrr_at_5": 0.6708333333333333,
+      "recall_at_10": 0.85,
+      "p50_ms": 37.202199979219586,
+      "p95_ms": 49.03649998595938
+    },
+    "hybrid": {
+      "count": 20,
+      "hit_at_1": 0.65,
+      "hit_at_5": 0.85,
+      "mrr_at_5": 0.725,
+      "recall_at_10": 0.85,
+      "p50_ms": 37.202199979219586,
+      "p95_ms": 49.03649998595938
+    }
+  },
+  "by_category": {
+    "advanced": {
+      "dense": {
+        "count": 2,
+        "hit_at_1": 0.5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.75,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.66399996774271,
+        "p95_ms": 29.982800013385713
+      },
+      "bm25": {
+        "count": 2,
+        "hit_at_1": 0.5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.75,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.66399996774271,
+        "p95_ms": 29.982800013385713
+      },
+      "hybrid": {
+        "count": 2,
+        "hit_at_1": 0.5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.75,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.66399996774271,
+        "p95_ms": 29.982800013385713
+      }
+    },
+    "changelog": {
+      "dense": {
+        "count": 3,
+        "hit_at_1": 0.0,
+        "hit_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "p50_ms": 27.707999979611486,
+        "p95_ms": 36.138399969786406
+      },
+      "bm25": {
+        "count": 3,
+        "hit_at_1": 0.0,
+        "hit_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "p50_ms": 27.707999979611486,
+        "p95_ms": 36.138399969786406
+      },
+      "hybrid": {
+        "count": 3,
+        "hit_at_1": 0.0,
+        "hit_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "p50_ms": 27.707999979611486,
+        "p95_ms": 36.138399969786406
+      }
+    },
+    "deployment": {
+      "dense": {
+        "count": 1,
+        "hit_at_1": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.54869996290654,
+        "p95_ms": 24.54869996290654
+      },
+      "bm25": {
+        "count": 1,
+        "hit_at_1": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.54869996290654,
+        "p95_ms": 24.54869996290654
+      },
+      "hybrid": {
+        "count": 1,
+        "hit_at_1": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "p50_ms": 24.54869996290654,
+        "p95_ms": 24.54869996290654
+      }
+    },
+    "exact_api": {
+      "dense": {
+        "count": 6,
+        "hit_at_1": 0.6666666666666666,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.8333333333333334,
+        "recall_at_10": 1.0,
+        "p50_ms": 39.19149999273941,
+        "p95_ms": 52.93609999353066
+      },
+      "bm25": {
+        "count": 6,
+        "hit_at_1": 0.5,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.6944444444444445,
+        "recall_at_10": 1.0,
+        "p50_ms": 39.19149999273941,
+        "p95_ms": 52.93609999353066
+      },
+      "hybrid": {
+        "count": 6,
+        "hit_at_1": 0.6666666666666666,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.7777777777777778,
+        "recall_at_10": 1.0,
+        "p50_ms": 39.19149999273941,
+        "p95_ms": 52.93609999353066
+      }
+    },
+    "tutorial": {
+      "dense": {
+        "count": 8,
+        "hit_at_1": 0.75,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.875,
+        "recall_at_10": 1.0,
+        "p50_ms": 46.457900025416166,
+        "p95_ms": 49.03649998595938
+      },
+      "bm25": {
+        "count": 8,
+        "hit_at_1": 0.75,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.84375,
+        "recall_at_10": 1.0,
+        "p50_ms": 46.457900025416166,
+        "p95_ms": 49.03649998595938
+      },
+      "hybrid": {
+        "count": 8,
+        "hit_at_1": 0.875,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.9166666666666666,
+        "recall_at_10": 1.0,
+        "p50_ms": 46.457900025416166,
+        "p95_ms": 49.03649998595938
+      }
+    }
+  },
+  "per_query": [
+    {
+      "id": "q01",
+      "category": "exact_api",
+      "query": "How do I use OAuth2PasswordBearer with scopes?",
+      "expected_sources": [
+        "advanced/security/oauth2-scopes.md"
+      ],
+      "latency_ms": 52.94,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/security/simple-oauth2.md",
+            "advanced/security/oauth2-scopes.md",
+            "advanced/security/oauth2-scopes.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 3,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.3333,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/security/index.md",
+            "tutorial/security/simple-oauth2.md",
+            "advanced/security/oauth2-scopes.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 3,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.3333,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/security/index.md",
+            "tutorial/security/simple-oauth2.md",
+            "advanced/security/oauth2-scopes.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "category": "tutorial",
+      "query": "How do I handle validation errors and return custom HTTP 422 JSON?",
+      "expected_sources": [
+        "tutorial/handling-errors.md"
+      ],
+      "latency_ms": 47.94,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/handling-errors.md",
+            "advanced/additional-responses.md",
+            "tutorial/handling-errors.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/additional-responses.md",
+            "tutorial/handling-errors.md",
+            "how-to/custom-request-and-route.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/handling-errors.md",
+            "advanced/additional-responses.md",
+            "how-to/custom-request-and-route.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q03",
+      "category": "exact_api",
+      "query": "How do I raise an HTTPException with custom headers?",
+      "expected_sources": [
+        "tutorial/handling-errors.md"
+      ],
+      "latency_ms": 46.21,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "tutorial/handling-errors.md",
+            "tutorial/handling-errors.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 3,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.3333,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "reference/exceptions.md",
+            "tutorial/handling-errors.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 3,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.3333,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "reference/exceptions.md",
+            "tutorial/handling-errors.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q04",
+      "category": "tutorial",
+      "query": "How do I create dependencies with yield for database session cleanup?",
+      "expected_sources": [
+        "tutorial/dependencies/dependencies-with-yield.md"
+      ],
+      "latency_ms": 47.16,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "advanced/advanced-dependencies.md",
+            "tutorial/sql-databases.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "advanced/lifespan.md",
+            "advanced/advanced-dependencies.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/dependencies/dependencies-with-yield.md",
+            "advanced/lifespan.md",
+            "tutorial/dependencies/dependencies-with-yield.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q05",
+      "category": "exact_api",
+      "query": "How do I use BackgroundTasks to send an email after returning a response?",
+      "expected_sources": [
+        "tutorial/background-tasks.md"
+      ],
+      "latency_ms": 39.19,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/background-tasks.md",
+            "reference/background.md",
+            "tutorial/background-tasks.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/background-tasks.md",
+            "reference/background.md",
+            "tutorial/background-tasks.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/background-tasks.md",
+            "reference/background.md",
+            "tutorial/background-tasks.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q06",
+      "category": "tutorial",
+      "query": "How do I configure CORSMiddleware to allow specific frontend origins?",
+      "expected_sources": [
+        "tutorial/cors.md"
+      ],
+      "latency_ms": 46.46,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/cors.md",
+            "tutorial/cors.md",
+            "advanced/response-headers.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/cors.md",
+            "tutorial/cors.md",
+            "tutorial/first-steps.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/cors.md",
+            "tutorial/cors.md",
+            "advanced/response-headers.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q07",
+      "category": "tutorial",
+      "query": "How do I add custom HTTP middleware to measure request process time?",
+      "expected_sources": [
+        "tutorial/middleware.md"
+      ],
+      "latency_ms": 45.46,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/middleware.md",
+            "deployment/concepts.md",
+            "how-to/custom-request-and-route.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/middleware.md",
+            "tutorial/cors.md",
+            "how-to/custom-request-and-route.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/middleware.md",
+            "how-to/custom-request-and-route.md",
+            "deployment/concepts.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q08",
+      "category": "exact_api",
+      "query": "How do I use response_model to filter out password fields from output?",
+      "expected_sources": [
+        "tutorial/response-model.md"
+      ],
+      "latency_ms": 28.16,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/response-model.md",
+            "tutorial/extra-models.md",
+            "tutorial/response-model.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/response-model.md",
+            "tutorial/response-model.md",
+            "tutorial/extra-models.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/response-model.md",
+            "tutorial/extra-models.md",
+            "tutorial/response-model.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q09",
+      "category": "exact_api",
+      "query": "How do I upload files using UploadFile and File parameters?",
+      "expected_sources": [
+        "tutorial/request-files.md"
+      ],
+      "latency_ms": 42.85,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-files.md",
+            "tutorial/request-forms-and-files.md",
+            "reference/uploadfile.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-files.md",
+            "tutorial/request-files.md",
+            "advanced/request-body-limits.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-files.md",
+            "tutorial/request-files.md",
+            "reference/uploadfile.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "category": "tutorial",
+      "query": "How do I test FastAPI endpoints using TestClient?",
+      "expected_sources": [
+        "tutorial/testing.md"
+      ],
+      "latency_ms": 49.04,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/testclient.md",
+            "tutorial/testing.md",
+            "advanced/async-tests.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 4,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.25,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/testclient.md",
+            "advanced/async-tests.md",
+            "advanced/testing-websockets.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 3,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.3333,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/testclient.md",
+            "advanced/async-tests.md",
+            "tutorial/testing.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "category": "tutorial",
+      "query": "How do I structure a bigger FastAPI application using APIRouter?",
+      "expected_sources": [
+        "tutorial/bigger-applications.md"
+      ],
+      "latency_ms": 37.2,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/first-steps.md",
+            "tutorial/bigger-applications.md",
+            "tutorial/bigger-applications.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/bigger-applications.md",
+            "tutorial/dependencies/global-dependencies.md",
+            "tutorial/testing.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/bigger-applications.md",
+            "tutorial/bigger-applications.md",
+            "tutorial/bigger-applications.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "category": "tutorial",
+      "query": "How do I verify JWT tokens and hash passwords with OAuth2?",
+      "expected_sources": [
+        "tutorial/security/oauth2-jwt.md"
+      ],
+      "latency_ms": 46.69,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/security/simple-oauth2.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/extra-models.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/security/oauth2-jwt.md",
+            "tutorial/security/oauth2-jwt.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q13",
+      "category": "exact_api",
+      "query": "How do I receive form fields instead of JSON with Form?",
+      "expected_sources": [
+        "tutorial/request-forms.md"
+      ],
+      "latency_ms": 32.25,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-forms.md",
+            "tutorial/request-forms.md",
+            "tutorial/request-forms-and-files.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-forms-and-files.md",
+            "tutorial/request-forms.md",
+            "tutorial/request-forms.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/request-forms.md",
+            "tutorial/request-forms-and-files.md",
+            "tutorial/request-forms.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q14",
+      "category": "tutorial",
+      "query": "How do I declare query parameters with validation constraints?",
+      "expected_sources": [
+        "tutorial/query-params-str-validations.md",
+        "tutorial/query-params.md"
+      ],
+      "latency_ms": 22.52,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/query-params-str-validations.md",
+            "tutorial/query-params-str-validations.md",
+            "tutorial/query-params-str-validations.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/query-params.md",
+            "tutorial/cookie-params.md",
+            "tutorial/header-params.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "tutorial/query-params-str-validations.md",
+            "tutorial/query-params.md",
+            "tutorial/query-param-models.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q15",
+      "category": "advanced",
+      "query": "How do I define startup and shutdown logic using a lifespan async context manager?",
+      "expected_sources": [
+        "advanced/lifespan.md"
+      ],
+      "latency_ms": 29.98,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/async-tests.md",
+            "advanced/lifespan.md",
+            "tutorial/dependencies/dependencies-with-yield.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/lifespan.md",
+            "advanced/async-tests.md",
+            "tutorial/dependencies/dependencies-with-yield.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/async-tests.md",
+            "advanced/lifespan.md",
+            "tutorial/dependencies/dependencies-with-yield.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q16",
+      "category": "advanced",
+      "query": "How do I build a WebSocket endpoint and handle WebSocketDisconnect?",
+      "expected_sources": [
+        "advanced/websockets.md"
+      ],
+      "latency_ms": 24.66,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/websockets.md",
+            "advanced/websockets.md",
+            "reference/websockets.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 2,
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 0.5,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "reference/websockets.md",
+            "advanced/websockets.md",
+            "advanced/websockets.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "advanced/websockets.md",
+            "reference/websockets.md",
+            "advanced/websockets.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q17",
+      "category": "deployment",
+      "query": "How do I build a Docker container image for FastAPI?",
+      "expected_sources": [
+        "deployment/docker.md"
+      ],
+      "latency_ms": 24.55,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "deployment/docker.md",
+            "deployment/docker.md",
+            "deployment/docker.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "deployment/docker.md",
+            "deployment/docker.md",
+            "deployment/docker.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": 1,
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "mrr_at_5": 1.0,
+          "recall_at_10": 1.0,
+          "top_3": [
+            "deployment/docker.md",
+            "deployment/docker.md",
+            "deployment/docker.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q18",
+      "category": "changelog",
+      "query": "Which FastAPI release added support for Pydantic v2?",
+      "expected_sources": [
+        "release-notes.md"
+      ],
+      "latency_ms": 21.0,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "alternatives.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q19",
+      "category": "changelog",
+      "query": "When did FastAPI introduce lifespan event handlers?",
+      "expected_sources": [
+        "release-notes.md"
+      ],
+      "latency_ms": 36.14,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "advanced/lifespan.md",
+            "advanced/testing-lifespan.md",
+            "tutorial/stream-json-lines.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "advanced/lifespan.md",
+            "tutorial/handling-errors.md",
+            "_llm-test.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "advanced/lifespan.md",
+            "advanced/testing-lifespan.md",
+            "advanced/async-tests.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "category": "changelog",
+      "query": "What changed in FastAPI 0.37.0 regarding validation errors?",
+      "expected_sources": [
+        "release-notes.md"
+      ],
+      "latency_ms": 27.71,
+      "hybrid_returned_count": 10,
+      "results": {
+        "dense": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "tutorial/path-params.md",
+            "tutorial/query-params.md",
+            "tutorial/handling-errors.md"
+          ]
+        },
+        "bm25": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "tutorial/query-params-str-validations.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md",
+            "advanced/generate-clients.md"
+          ]
+        },
+        "hybrid": {
+          "first_relevant_rank": null,
+          "hit_at_1": 0.0,
+          "hit_at_5": 0.0,
+          "mrr_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "top_3": [
+            "tutorial/query-params-str-validations.md",
+            "tutorial/handling-errors.md",
+            "how-to/migrate-from-pydantic-v1-to-pydantic-v2.md"
+          ]
+        }
+      }
+    }
+  ]
+}

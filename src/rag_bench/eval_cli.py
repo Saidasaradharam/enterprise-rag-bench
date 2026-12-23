@@ -10,6 +10,7 @@ import time
 
 from rag_bench.bm25_index import BM25Index
 from rag_bench.chunking import CHUNKING_STRATEGIES, DEFAULT_STRATEGY
+from rag_bench.doc_type import classify_doc_type
 from rag_bench.embeddings import BGEEmbedder, DEFAULT_MODEL_NAME, load_or_compute_embeddings
 from rag_bench.eval_metrics import (
     QueryScore,
@@ -96,17 +97,7 @@ def main() -> None:
     )
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL_NAME)
     parser.add_argument("--top-k", type=int, default=10)
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=None,
-        help="Optional path to write full JSON evaluation snapshot (e.g. results/baseline_m2.json).",
-    )
-    parser.add_argument(
-        "--show-misses",
-        action="store_true",
-        help="Print diagnostic details for queries where Hybrid did not rank an expected doc #1.",
-    )
+    parser.add_argument("--candidate-parents", type=int, default=20)
     parser.add_argument(
         "--bm25-clean",
         action="store_true",
@@ -116,6 +107,34 @@ def main() -> None:
         "--bm25-headings",
         action="store_true",
         help="Include cleaned Markdown section_path in BM25 indexing.",
+    )
+    parser.add_argument(
+        "--exclude-release-notes",
+        action="store_true",
+        help="Pre-filter doc_type == release_notes before building Dense/BM25 indexes.",
+    )
+    parser.add_argument(
+        "--release-notes-weight",
+        type=float,
+        default=1.0,
+        help="Multiplier applied to release_notes RRF scores (e.g. 0.5 for soft down-weighting).",
+    )
+    parser.add_argument(
+        "--max-per-doc",
+        type=int,
+        default=None,
+        help="Cap max Hybrid results returned from any single doc_id (e.g. 1).",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Optional path to write full JSON evaluation snapshot.",
+    )
+    parser.add_argument(
+        "--show-misses",
+        action="store_true",
+        help="Print diagnostic details for queries where Hybrid did not rank an expected doc #1.",
     )
     args = parser.parse_args()
 
@@ -135,25 +154,61 @@ def main() -> None:
     embeddings, cache_hit = load_or_compute_embeddings(children, embedder)
     t_embed = (time.perf_counter() - t1) * 1000
 
-    dense_idx = NumpyCosineIndex(children, embeddings)
+    if args.exclude_release_notes:
+        keep_idx = [
+            i for i, c in enumerate(children)
+            if classify_doc_type(c.doc_id) != "release_notes"
+        ]
+        index_children = [children[i] for i in keep_idx]
+        index_embeddings = embeddings[keep_idx]
+    else:
+        index_children = children
+        index_embeddings = embeddings
+
+    indexed_parent_count = len({c.parent_id for c in index_children})
+
+    doc_weight_fn = None
+    if args.release_notes_weight != 1.0:
+        rn_w = args.release_notes_weight
+        doc_weight_fn = lambda d_id: rn_w if classify_doc_type(d_id) == "release_notes" else 1.0
+
+    dense_idx = NumpyCosineIndex(index_children, index_embeddings)
     sparse_idx = BM25Index(
-        children,
+        index_children,
         remove_stopwords=args.bm25_clean,
         preserve_versions=args.bm25_clean,
         include_section_path=args.bm25_headings,
     )
-    retriever = HybridRetriever(dense_idx, sparse_idx, embedder)
+    retriever = HybridRetriever(
+        dense_idx,
+        sparse_idx,
+        embedder,
+        max_per_doc=args.max_per_doc,
+        doc_weight_fn=doc_weight_fn,
+    )
 
     # Warm up ONNX runtime session so query #1 does not skew p95 latency
-    retriever.search(queries[0].query, top_k=args.top_k)
+    retriever.search(
+        queries[0].query,
+        top_k=args.top_k,
+        candidate_parents=args.candidate_parents,
+    )
 
     scores_by_retriever: dict[str, list[QueryScore]] = {r: [] for r in RETRIEVERS}
     per_query_records: list[dict] = []
+    short_hybrid_count = 0
 
     for q in queries:
         t_q = time.perf_counter()
-        dense_hits, sparse_hits, fused_hits = retriever.search(q.query, top_k=args.top_k)
+        dense_hits, sparse_hits, fused_hits = retriever.search(
+            q.query,
+            top_k=args.top_k,
+            candidate_parents=args.candidate_parents,
+        )
         latency_ms = (time.perf_counter() - t_q) * 1000
+
+        if len(fused_hits) < args.top_k:
+            short_hybrid_count += 1
 
         ranked_docs = {
             "dense": [h.doc_id for h in dense_hits],
@@ -175,6 +230,7 @@ def main() -> None:
                 "query": q.query,
                 "expected_sources": list(q.expected_sources),
                 "latency_ms": round(latency_ms, 2),
+                "hybrid_returned_count": len(fused_hits),
                 "results": {
                     name: {
                         "first_relevant_rank": q_scores[name].first_relevant_rank,
@@ -203,12 +259,24 @@ def main() -> None:
 
     cache_label = "CACHE HIT" if cache_hit else "COMPUTED"
     print(f"Corpus : {len(docs)} docs ({dupes} dupes) | {len(parents)} parents | {len(children)} children")
+    print(f"Indexed: {indexed_parent_count} parents | {len(index_children)} children")
+    print(
+        f"Config : bm25_clean={args.bm25_clean} | bm25_headings={args.bm25_headings} | "
+        f"exclude_rn={args.exclude_release_notes} | rn_weight={args.release_notes_weight} | "
+        f"max_per_doc={args.max_per_doc} | cand_parents={args.candidate_parents}"
+    )
     print(f"Queries: {len(queries)} ({args.queries}) | Strategy: {args.strategy} | Model: {args.model}")
     print(f"Setup  : ingest={t_ingest:.1f}ms | embed({cache_label})={t_embed:.1f}ms")
 
     _print_summary_table("Overall Retrieval Metrics", summary)
     _print_category_table(by_category)
     print("\nNote: Latency reflects combined HybridRetriever.search() (embed + Dense + BM25 + RRF).")
+
+    if short_hybrid_count:
+        print(
+            f"Warning: {short_hybrid_count}/{len(queries)} queries returned fewer than "
+            f"{args.top_k} Hybrid hits (try raising --candidate-parents)."
+        )
 
     if args.show_misses:
         misses = [rec for rec in per_query_records if rec["results"]["hybrid"]["hit_at_1"] < 1.0]
@@ -234,12 +302,18 @@ def main() -> None:
                 "strategy": args.strategy,
                 "model": args.model,
                 "top_k": args.top_k,
+                "candidate_parents": args.candidate_parents,
+                "bm25_clean": args.bm25_clean,
+                "bm25_headings": args.bm25_headings,
+                "exclude_release_notes": args.exclude_release_notes,
+                "release_notes_weight": args.release_notes_weight,
+                "max_per_doc": args.max_per_doc,
                 "num_docs": len(docs),
                 "num_parents": len(parents),
                 "num_children": len(children),
+                "num_indexed_parents": indexed_parent_count,
+                "num_indexed_children": len(index_children),
                 "num_queries": len(queries),
-                "bm25_clean": args.bm25_clean,
-                "bm25_headings": args.bm25_headings,
             },
             "summary": summary,
             "by_category": by_category,
