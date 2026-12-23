@@ -7,7 +7,7 @@ ENC = tiktoken.get_encoding("cl100k_base")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 TABLE_RE = re.compile(r"^\s*\|.*\|\s*$")
-
+MKDOCS_ANCHOR_RE = re.compile(r"\s*\{:?\s*#[^}]+\}\s*$")
 
 @dataclass(frozen=True)
 class ParentChunk:
@@ -93,7 +93,8 @@ def _parse_markdown_blocks(markdown_text: str) -> List[Tuple[str, str]]:
         heading_match = HEADING_RE.match(line)
         if heading_match:
             level = len(heading_match.group(1))
-            title = heading_match.group(2).strip()
+            raw_title = heading_match.group(2).strip()
+            title = MKDOCS_ANCHOR_RE.sub("", raw_title).strip() or raw_title
             while headings and headings[-1][0] >= level:
                 headings.pop()
             headings.append((level, title))

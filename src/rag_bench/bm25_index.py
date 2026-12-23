@@ -6,23 +6,86 @@ from rank_bm25 import BM25Okapi
 from rag_bench.chunking import ChildChunk
 from rag_bench.numpy_index import SearchHit
 
-TOKEN_RE = re.compile(r"[a-z0-9_]+")
+LEGACY_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+DOTTED_TOKEN_RE = re.compile(r"[a-z0-9_]+(?:\.[a-z0-9_]+)*")
+VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)+)$")
+
+# High-frequency prose words only; keeps code/API terms like get, post, yield, form, return, not, none.
+STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "an", "and", "are", "as", "at", "be", "been", "being", "by",
+        "can", "could", "did", "do", "does", "for", "from", "had", "has",
+        "have", "how", "i", "in", "into", "is", "it", "its", "my", "of",
+        "on", "or", "our", "should", "that", "the", "their", "these", "this",
+        "those", "to", "use", "using", "was", "we", "were", "what", "when",
+        "where", "which", "who", "why", "will", "with", "would", "you", "your",
+    }
+)
 
 
-def tokenize(text: str) -> List[str]:
-    """Lowercase code-aware tokenizer preserving identifiers and numeric codes."""
-    return TOKEN_RE.findall(text.lower())
+def tokenize(
+    text: str,
+    *,
+    remove_stopwords: bool = False,
+    preserve_versions: bool = False,
+) -> List[str]:
+    """Lowercase code-aware tokenizer preserving identifiers, versions, and numeric codes."""
+    lowered = text.lower()
+    if not preserve_versions:
+        tokens = LEGACY_TOKEN_RE.findall(lowered)
+    else:
+        tokens = []
+        for raw in DOTTED_TOKEN_RE.findall(lowered):
+            ver_match = VERSION_RE.match(raw)
+            if ver_match:
+                tokens.append(ver_match.group(1))
+            elif "." in raw:
+                tokens.append(raw)
+                tokens.extend(part for part in raw.split(".") if part)
+            else:
+                tokens.append(raw)
+
+    if remove_stopwords:
+        tokens = [t for t in tokens if t not in STOPWORDS]
+    return tokens
+
+
+def _index_text(chunk: ChildChunk, include_section_path: bool) -> str:
+    if (
+        include_section_path
+        and chunk.section_path
+        and chunk.section_path not in ("Root", "Fixed")
+    ):
+        return f"{chunk.section_path}\n{chunk.text}"
+    return chunk.text
 
 
 class BM25Index:
     """Sparse lexical index over ChildChunks using BM25Okapi."""
 
-    def __init__(self, chunks: Sequence[ChildChunk]) -> None:
+    def __init__(
+        self,
+        chunks: Sequence[ChildChunk],
+        *,
+        remove_stopwords: bool = False,
+        preserve_versions: bool = False,
+        include_section_path: bool = False,
+    ) -> None:
         self.chunks: List[ChildChunk] = list(chunks)
+        self.remove_stopwords = remove_stopwords
+        self.preserve_versions = preserve_versions
+        self.include_section_path = include_section_path
         if not self.chunks:
             self._bm25 = None
             return
-        corpus_tokens = [tokenize(c.text) for c in self.chunks]
+        corpus_tokens = [
+            tokenize(
+                _index_text(c, self.include_section_path),
+                remove_stopwords=self.remove_stopwords,
+                preserve_versions=self.preserve_versions,
+            )
+            for c in self.chunks
+        ]
         self._bm25 = BM25Okapi(corpus_tokens)
         # Guard against rank_bm25 leaving exact-50% DF terms at IDF == 0.0
         floor = max(self._bm25.epsilon * self._bm25.average_idf, 1e-6)
@@ -35,7 +98,11 @@ class BM25Index:
         if top_k <= 0 or not self.chunks or self._bm25 is None:
             return []
 
-        q_tokens = tokenize(query)
+        q_tokens = tokenize(
+            query,
+            remove_stopwords=self.remove_stopwords,
+            preserve_versions=self.preserve_versions,
+        )
         if not q_tokens:
             return []
 

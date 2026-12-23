@@ -107,6 +107,16 @@ def main() -> None:
         action="store_true",
         help="Print diagnostic details for queries where Hybrid did not rank an expected doc #1.",
     )
+    parser.add_argument(
+        "--bm25-clean",
+        action="store_true",
+        help="Enable BM25 stopword removal and atomic version tokenization.",
+    )
+    parser.add_argument(
+        "--bm25-headings",
+        action="store_true",
+        help="Include cleaned Markdown section_path in BM25 indexing.",
+    )
     args = parser.parse_args()
 
     if args.top_k < 10:
@@ -126,7 +136,12 @@ def main() -> None:
     t_embed = (time.perf_counter() - t1) * 1000
 
     dense_idx = NumpyCosineIndex(children, embeddings)
-    sparse_idx = BM25Index(children)
+    sparse_idx = BM25Index(
+        children,
+        remove_stopwords=args.bm25_clean,
+        preserve_versions=args.bm25_clean,
+        include_section_path=args.bm25_headings,
+    )
     retriever = HybridRetriever(dense_idx, sparse_idx, embedder)
 
     # Warm up ONNX runtime session so query #1 does not skew p95 latency
@@ -223,6 +238,8 @@ def main() -> None:
                 "num_parents": len(parents),
                 "num_children": len(children),
                 "num_queries": len(queries),
+                "bm25_clean": args.bm25_clean,
+                "bm25_headings": args.bm25_headings,
             },
             "summary": summary,
             "by_category": by_category,
