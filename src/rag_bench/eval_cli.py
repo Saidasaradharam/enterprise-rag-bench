@@ -16,13 +16,20 @@ from rag_bench.eval_metrics import (
     QueryScore,
     aggregate_scores,
     load_golden_queries,
+    percentile,
     score_ranking,
 )
 from rag_bench.hybrid import HybridRetriever
 from rag_bench.ingest import ingest_corpus
 from rag_bench.numpy_index import NumpyCosineIndex
+from rag_bench.reranker import DEFAULT_RERANKER_MODEL, FastEmbedCrossEncoder, rerank_hits
 
-RETRIEVERS = ("dense", "bm25", "hybrid")
+DISPLAY_NAMES = {
+    "dense": "Dense",
+    "bm25": "BM25",
+    "hybrid": "Hybrid",
+    "reranked": "Reranked",
+}
 
 
 def _git_head(path: Path) -> str:
@@ -45,11 +52,21 @@ def _fmt_pct(value: float) -> str:
     return f"{value * 100:5.1f}%"
 
 
-def _print_summary_table(title: str, summary: dict[str, dict[str, float]]) -> None:
+def _format_chunk_text(section_path: str, text: str) -> str:
+    if section_path and section_path not in ("Root", "Fixed"):
+        return f"{section_path}\n{text}"
+    return text
+
+
+def _print_summary_table(
+    title: str,
+    summary: dict[str, dict[str, float]],
+    retrievers: tuple[str, ...],
+) -> None:
     print(f"\n{title}")
     print(f"{'Retriever':<10} {'N':>4} {'Hit@1':>8} {'Hit@5':>8} {'MRR@5':>8} {'Rec@10':>8} {'p50 ms':>8} {'p95 ms':>8}")
     print("-" * 70)
-    for name in RETRIEVERS:
+    for name in retrievers:
         m = summary[name]
         print(
             f"{name:<10} {int(m['count']):>4} "
@@ -62,23 +79,28 @@ def _print_summary_table(title: str, summary: dict[str, dict[str, float]]) -> No
         )
 
 
-def _print_category_table(by_category: dict[str, dict[str, dict[str, float]]]) -> None:
+def _print_category_table(
+    by_category: dict[str, dict[str, dict[str, float]]],
+    retrievers: tuple[str, ...],
+) -> None:
+    header = f"{'Category':<14} {'N':>3}" + "".join(f"{DISPLAY_NAMES[r]:>16}" for r in retrievers)
     print("\nBreakdown by Category (MRR@5 | Hit@1)")
-    print(f"{'Category':<14} {'N':>3} {'Dense':>16} {'BM25':>16} {'Hybrid':>16}")
-    print("-" * 70)
+    print(header)
+    print("-" * len(header))
     for category in sorted(by_category):
         cat_metrics = by_category[category]
         n = int(cat_metrics["hybrid"]["count"])
-        cols = [
+        cols = "".join(
             f"{cat_metrics[r]['mrr_at_5']:.3f} ({_fmt_pct(cat_metrics[r]['hit_at_1']).strip()})"
-            for r in RETRIEVERS
-        ]
-        print(f"{category:<14} {n:>3} {cols[0]:>16} {cols[1]:>16} {cols[2]:>16}")
+            .rjust(16)
+            for r in retrievers
+        )
+        print(f"{category:<14} {n:>3}{cols}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Evaluate Dense, BM25, and Hybrid RRF retrieval on a golden query set."
+        description="Evaluate Dense, BM25, Hybrid RRF, and Cross-Encoder reranking on a golden query set."
     )
     parser.add_argument(
         "--queries",
@@ -126,6 +148,28 @@ def main() -> None:
         help="Cap max Hybrid results returned from any single doc_id (e.g. 1).",
     )
     parser.add_argument(
+        "--rerank",
+        action="store_true",
+        help="Rerank Stage-1 Hybrid candidates using a local ONNX Cross-Encoder.",
+    )
+    parser.add_argument(
+        "--rerank-model",
+        type=str,
+        default=DEFAULT_RERANKER_MODEL,
+    )
+    parser.add_argument(
+        "--rerank-pool",
+        type=int,
+        default=20,
+        help="Number of top Stage-1 Hybrid candidates passed into the Cross-Encoder.",
+    )
+    parser.add_argument(
+        "--rerank-source",
+        choices=("child", "parent"),
+        default="child",
+        help="Text granularity scored by the Cross-Encoder (child avoids 512-token truncation).",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=None,
@@ -134,12 +178,14 @@ def main() -> None:
     parser.add_argument(
         "--show-misses",
         action="store_true",
-        help="Print diagnostic details for queries where Hybrid did not rank an expected doc #1.",
+        help="Print diagnostic details for Hit@1 misses on the final pipeline stage.",
     )
     args = parser.parse_args()
 
     if args.top_k < 10:
         parser.error("--top-k must be >= 10 to compute Recall@10.")
+    if args.rerank and args.rerank_pool < args.top_k:
+        parser.error("--rerank-pool must be >= --top-k.")
 
     queries = load_golden_queries(args.queries)
     if not queries:
@@ -187,40 +233,106 @@ def main() -> None:
         doc_weight_fn=doc_weight_fn,
     )
 
-    # Warm up ONNX runtime session so query #1 does not skew p95 latency
-    retriever.search(
-        queries[0].query,
-        top_k=args.top_k,
-        candidate_parents=args.candidate_parents,
-    )
+    child_text_by_id = {
+        c.child_id: _format_chunk_text(c.section_path, c.text)
+        for c in index_children
+    }
+    parent_text_by_id = {
+        p.parent_id: _format_chunk_text(p.section_path, p.text)
+        for p in parents
+    }
 
-    scores_by_retriever: dict[str, list[QueryScore]] = {r: [] for r in RETRIEVERS}
+    def text_lookup(hit) -> str:
+        if args.rerank_source == "parent":
+            return parent_text_by_id[hit.parent_id]
+        return child_text_by_id[hit.chunk_id]
+
+    reranker = None
+    t_rerank_load = 0.0
+    if args.rerank:
+        tr0 = time.perf_counter()
+        reranker = FastEmbedCrossEncoder(model_name=args.rerank_model)
+        t_rerank_load = (time.perf_counter() - tr0) * 1000
+
+    active_retrievers: tuple[str, ...] = (
+        ("dense", "bm25", "hybrid", "reranked")
+        if reranker is not None
+        else ("dense", "bm25", "hybrid")
+    )
+    stage1_k = max(args.top_k, args.rerank_pool) if reranker is not None else args.top_k
+    effective_cand_parents = (
+        max(args.candidate_parents, args.rerank_pool)
+        if reranker is not None
+        else args.candidate_parents
+    )
+    effective_child_pool = max(50, effective_cand_parents * 4)
+
+    # Warm up ONNX runtime session(s) so query #1 does not skew p95 latency
+    _, _, warm_fused = retriever.search(
+        queries[0].query,
+        top_k=stage1_k,
+        candidate_parents=effective_cand_parents,
+        child_pool=effective_child_pool,
+    )
+    if reranker is not None and warm_fused:
+        rerank_hits(
+            queries[0].query,
+            warm_fused[: args.rerank_pool],
+            text_lookup,
+            reranker,
+            top_k=args.top_k,
+        )
+
+    scores_by_retriever: dict[str, list[QueryScore]] = {r: [] for r in active_retrievers}
+    rerank_only_latencies: list[float] = []
     per_query_records: list[dict] = []
     short_hybrid_count = 0
 
     for q in queries:
-        t_q = time.perf_counter()
-        dense_hits, sparse_hits, fused_hits = retriever.search(
+        t_s1 = time.perf_counter()
+        dense_hits, sparse_hits, fused_hits_pool = retriever.search(
             q.query,
-            top_k=args.top_k,
-            candidate_parents=args.candidate_parents,
+            top_k=stage1_k,
+            candidate_parents=effective_cand_parents,
+            child_pool=effective_child_pool,
         )
-        latency_ms = (time.perf_counter() - t_q) * 1000
+        stage1_ms = (time.perf_counter() - t_s1) * 1000
 
+        fused_hits = fused_hits_pool[: args.top_k]
         if len(fused_hits) < args.top_k:
             short_hybrid_count += 1
 
         ranked_docs = {
-            "dense": [h.doc_id for h in dense_hits],
-            "bm25": [h.doc_id for h in sparse_hits],
+            "dense": [h.doc_id for h in dense_hits[: args.top_k]],
+            "bm25": [h.doc_id for h in sparse_hits[: args.top_k]],
             "hybrid": [h.doc_id for h in fused_hits],
         }
+        latencies_by_ret = {
+            "dense": stage1_ms,
+            "bm25": stage1_ms,
+            "hybrid": stage1_ms,
+        }
+
+        rerank_ms = 0.0
+        if reranker is not None:
+            t_rr = time.perf_counter()
+            reranked = rerank_hits(
+                q.query,
+                fused_hits_pool[: args.rerank_pool],
+                text_lookup,
+                reranker,
+                top_k=args.top_k,
+            )
+            rerank_ms = (time.perf_counter() - t_rr) * 1000
+            rerank_only_latencies.append(rerank_ms)
+            ranked_docs["reranked"] = [h.doc_id for h in reranked]
+            latencies_by_ret["reranked"] = stage1_ms + rerank_ms
 
         q_scores = {
-            name: score_ranking(q, ranked_docs[name], latency_ms=latency_ms)
-            for name in RETRIEVERS
+            name: score_ranking(q, ranked_docs[name], latency_ms=latencies_by_ret[name])
+            for name in active_retrievers
         }
-        for name in RETRIEVERS:
+        for name in active_retrievers:
             scores_by_retriever[name].append(q_scores[name])
 
         per_query_records.append(
@@ -229,8 +341,10 @@ def main() -> None:
                 "category": q.category,
                 "query": q.query,
                 "expected_sources": list(q.expected_sources),
-                "latency_ms": round(latency_ms, 2),
+                "stage1_latency_ms": round(stage1_ms, 2),
+                "rerank_latency_ms": round(rerank_ms, 2) if reranker is not None else None,
                 "hybrid_returned_count": len(fused_hits),
+                "rerank_pool_used": len(fused_hits_pool[: args.rerank_pool]) if reranker is not None else None,
                 "results": {
                     name: {
                         "first_relevant_rank": q_scores[name].first_relevant_rank,
@@ -240,20 +354,22 @@ def main() -> None:
                         "recall_at_10": round(q_scores[name].recall_at_10, 4),
                         "top_3": ranked_docs[name][:3],
                     }
-                    for name in RETRIEVERS
+                    for name in active_retrievers
                 },
             }
         )
 
-    summary = {name: aggregate_scores(scores_by_retriever[name]) for name in RETRIEVERS}
+    summary = {name: aggregate_scores(scores_by_retriever[name]) for name in active_retrievers}
 
-    grouped: dict[str, dict[str, list[QueryScore]]] = defaultdict(lambda: {r: [] for r in RETRIEVERS})
-    for name in RETRIEVERS:
+    grouped: dict[str, dict[str, list[QueryScore]]] = defaultdict(
+        lambda: {r: [] for r in active_retrievers}
+    )
+    for name in active_retrievers:
         for sc in scores_by_retriever[name]:
             grouped[sc.category][name].append(sc)
 
     by_category = {
-        cat: {name: aggregate_scores(grouped[cat][name]) for name in RETRIEVERS}
+        cat: {name: aggregate_scores(grouped[cat][name]) for name in active_retrievers}
         for cat in sorted(grouped)
     }
 
@@ -263,14 +379,28 @@ def main() -> None:
     print(
         f"Config : bm25_clean={args.bm25_clean} | bm25_headings={args.bm25_headings} | "
         f"exclude_rn={args.exclude_release_notes} | rn_weight={args.release_notes_weight} | "
-        f"max_per_doc={args.max_per_doc} | cand_parents={args.candidate_parents}"
+        f"max_per_doc={args.max_per_doc} | cand_parents={effective_cand_parents} | "
+        f"child_pool={effective_child_pool}"
     )
+    if reranker is not None:
+        print(
+            f"Rerank : model={args.rerank_model} | pool={args.rerank_pool} | "
+            f"source={args.rerank_source} | load={t_rerank_load:.1f}ms"
+        )
     print(f"Queries: {len(queries)} ({args.queries}) | Strategy: {args.strategy} | Model: {args.model}")
     print(f"Setup  : ingest={t_ingest:.1f}ms | embed({cache_label})={t_embed:.1f}ms")
 
-    _print_summary_table("Overall Retrieval Metrics", summary)
-    _print_category_table(by_category)
-    print("\nNote: Latency reflects combined HybridRetriever.search() (embed + Dense + BM25 + RRF).")
+    _print_summary_table("Overall Retrieval Metrics", summary, active_retrievers)
+    _print_category_table(by_category, active_retrievers)
+    if reranker is not None:
+        rr_p50 = percentile(rerank_only_latencies, 50)
+        rr_p95 = percentile(rerank_only_latencies, 95)
+        print(
+            f"\nNote: dense/bm25/hybrid latency = Stage-1 search(); "
+            f"reranked = Stage-1 + Cross-Encoder (rerank-only p50={rr_p50:.1f}ms, p95={rr_p95:.1f}ms)."
+        )
+    else:
+        print("\nNote: Latency reflects combined HybridRetriever.search() (embed + Dense + BM25 + RRF).")
 
     if short_hybrid_count:
         print(
@@ -279,16 +409,18 @@ def main() -> None:
         )
 
     if args.show_misses:
-        misses = [rec for rec in per_query_records if rec["results"]["hybrid"]["hit_at_1"] < 1.0]
-        print(f"\nHybrid Hit@1 Misses ({len(misses)}/{len(queries)}):")
+        final_key = "reranked" if reranker is not None else "hybrid"
+        misses = [rec for rec in per_query_records if rec["results"][final_key]["hit_at_1"] < 1.0]
+        print(f"\n{DISPLAY_NAMES[final_key]} Hit@1 Misses ({len(misses)}/{len(queries)}):")
         for rec in misses:
-            d_rank = rec["results"]["dense"]["first_relevant_rank"]
-            s_rank = rec["results"]["bm25"]["first_relevant_rank"]
-            h_rank = rec["results"]["hybrid"]["first_relevant_rank"]
+            ranks_str = " | ".join(
+                f"{DISPLAY_NAMES[r]}=#{rec['results'][r]['first_relevant_rank'] or '-'}"
+                for r in active_retrievers
+            )
             print(f"  [{rec['id']}] ({rec['category']}) {rec['query']}")
-            print(f"       expected : {rec['expected_sources']}")
-            print(f"       ranks    : Dense=#{d_rank or '-'} | BM25=#{s_rank or '-'} | Hybrid=#{h_rank or '-'}")
-            print(f"       hybrid#1-3: {rec['results']['hybrid']['top_3']}")
+            print(f"       expected     : {rec['expected_sources']}")
+            print(f"       ranks        : {ranks_str}")
+            print(f"       {final_key}#1-3: {rec['results'][final_key]['top_3']}")
 
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -302,12 +434,19 @@ def main() -> None:
                 "strategy": args.strategy,
                 "model": args.model,
                 "top_k": args.top_k,
-                "candidate_parents": args.candidate_parents,
+                "candidate_parents": effective_cand_parents,
+                "child_pool": effective_child_pool,
                 "bm25_clean": args.bm25_clean,
                 "bm25_headings": args.bm25_headings,
                 "exclude_release_notes": args.exclude_release_notes,
                 "release_notes_weight": args.release_notes_weight,
                 "max_per_doc": args.max_per_doc,
+                "rerank": reranker is not None,
+                "rerank_model": args.rerank_model if reranker is not None else None,
+                "rerank_pool": args.rerank_pool if reranker is not None else None,
+                "rerank_source": args.rerank_source if reranker is not None else None,
+                "rerank_only_p50_ms": round(percentile(rerank_only_latencies, 50), 2) if reranker is not None else None,
+                "rerank_only_p95_ms": round(percentile(rerank_only_latencies, 95), 2) if reranker is not None else None,
                 "num_docs": len(docs),
                 "num_parents": len(parents),
                 "num_children": len(children),
