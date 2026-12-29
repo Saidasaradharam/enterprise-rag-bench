@@ -21,6 +21,28 @@ dependencies = [
 dev = [
     "pytest",
 ]
+pg = [
+  "psycopg[binary,pool]>=3.2",
+]
+api = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "redis>=5.0",
+  "httpx>=0.27",
+  "structlog>=24.0",
+]
+pdf = [
+  "pymupdf>=1.24",
+]
+full = [
+  "psycopg[binary,pool]>=3.2",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "redis>=5.0",
+  "httpx>=0.27",
+  "structlog>=24.0",
+  "pymupdf>=1.24",
+]
 
 [project.scripts]
 rag-bench-chunk = "rag_bench.chunk_bench_cli:main"

@@ -117,3 +117,22 @@ def aggregate_scores(scores: Iterable[QueryScore]) -> dict[str, float]:
         "p50_ms": percentile(latencies, 50),
         "p95_ms": percentile(latencies, 95),
     }
+
+def ndcg_at_k(
+    ranked_docs: Sequence[str],
+    expected_sources: Sequence[str],
+    k: int = 10,
+) -> float:
+    """Binary-relevance NDCG@k with per-document deduplication (matches Recall@k)."""
+    if k <= 0 or not expected_sources:
+        return 0.0
+    expected = set(expected_sources)
+    seen: set[str] = set()
+    dcg = 0.0
+    for rank, doc_id in enumerate(ranked_docs[:k], start=1):
+        if doc_id in expected and doc_id not in seen:
+            dcg += 1.0 / math.log2(rank + 1)
+            seen.add(doc_id)
+    ideal_hits = min(len(expected), k)
+    idcg = sum(1.0 / math.log2(r + 1) for r in range(1, ideal_hits + 1))
+    return dcg / idcg if idcg > 0.0 else 0.0

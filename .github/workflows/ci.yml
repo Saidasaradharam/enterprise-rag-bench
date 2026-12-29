@@ -26,8 +26,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install -e . --no-deps
+          pip install -e ".[api]" pytest
 
       - name: Run unit tests
         run: python -m pytest -v

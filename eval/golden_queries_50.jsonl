@@ -1,0 +1,50 @@
+{"id": "q01", "category": "exact_api", "query": "How do I use OAuth2PasswordBearer with scopes?", "expected_sources": ["advanced/security/oauth2-scopes.md"]}
+{"id": "q02", "category": "tutorial", "query": "How do I handle validation errors and return custom HTTP 422 JSON?", "expected_sources": ["tutorial/handling-errors.md"]}
+{"id": "q03", "category": "exact_api", "query": "How do I raise an HTTPException with custom headers?", "expected_sources": ["tutorial/handling-errors.md"]}
+{"id": "q04", "category": "tutorial", "query": "How do I create dependencies with yield for database session cleanup?", "expected_sources": ["tutorial/dependencies/dependencies-with-yield.md"]}
+{"id": "q05", "category": "exact_api", "query": "How do I use BackgroundTasks to send an email after returning a response?", "expected_sources": ["tutorial/background-tasks.md"]}
+{"id": "q06", "category": "tutorial", "query": "How do I configure CORSMiddleware to allow specific frontend origins?", "expected_sources": ["tutorial/cors.md"]}
+{"id": "q07", "category": "tutorial", "query": "How do I add custom HTTP middleware to measure request process time?", "expected_sources": ["tutorial/middleware.md"]}
+{"id": "q08", "category": "exact_api", "query": "How do I use response_model to filter out password fields from output?", "expected_sources": ["tutorial/response-model.md"]}
+{"id": "q09", "category": "exact_api", "query": "How do I upload files using UploadFile and File parameters?", "expected_sources": ["tutorial/request-files.md"]}
+{"id": "q10", "category": "tutorial", "query": "How do I test FastAPI endpoints using TestClient?", "expected_sources": ["tutorial/testing.md"]}
+{"id": "q11", "category": "tutorial", "query": "How do I structure a bigger FastAPI application using APIRouter?", "expected_sources": ["tutorial/bigger-applications.md"]}
+{"id": "q12", "category": "tutorial", "query": "How do I verify JWT tokens and hash passwords with OAuth2?", "expected_sources": ["tutorial/security/oauth2-jwt.md"]}
+{"id": "q13", "category": "exact_api", "query": "How do I receive form fields instead of JSON with Form?", "expected_sources": ["tutorial/request-forms.md"]}
+{"id": "q14", "category": "tutorial", "query": "How do I declare query parameters with validation constraints?", "expected_sources": ["tutorial/query-params-str-validations.md", "tutorial/query-params.md"]}
+{"id": "q15", "category": "advanced", "query": "How do I define startup and shutdown logic using a lifespan async context manager?", "expected_sources": ["advanced/lifespan.md"]}
+{"id": "q16", "category": "advanced", "query": "How do I build a WebSocket endpoint and handle WebSocketDisconnect?", "expected_sources": ["advanced/websockets.md"]}
+{"id": "q17", "category": "deployment", "query": "How do I build a Docker container image for FastAPI?", "expected_sources": ["deployment/docker.md"]}
+{"id": "q18", "category": "changelog", "query": "Which FastAPI release added support for Pydantic v2?", "expected_sources": ["release-notes.md"]}
+{"id": "q19", "category": "changelog", "query": "When did FastAPI introduce lifespan event handlers?", "expected_sources": ["release-notes.md"]}
+{"id": "q20", "category": "changelog", "query": "What changed in FastAPI 0.37.0 regarding validation errors?", "expected_sources": ["release-notes.md"]}
+{"id": "q21", "category": "tutorial", "query": "How do I define a minimal FastAPI app and run it with a path operation?", "expected_sources": ["tutorial/first-steps.md"]}
+{"id": "q22", "category": "tutorial", "query": "How do I validate path parameters with Python type hints and enums?", "expected_sources": ["tutorial/path-params.md"]}
+{"id": "q23", "category": "tutorial", "query": "How do I declare a request body using a Pydantic BaseModel?", "expected_sources": ["tutorial/body.md"]}
+{"id": "q24", "category": "tutorial", "query": "How do I filter outgoing fields with response_model in FastAPI?", "expected_sources": ["tutorial/response-model.md"]}
+{"id": "q25", "category": "tutorial", "query": "How do I return different status codes like 201 Created from a path operation?", "expected_sources": ["tutorial/response-status-code.md"]}
+{"id": "q26", "category": "tutorial", "query": "How do I read HTTP headers using Header parameters in FastAPI?", "expected_sources": ["tutorial/header-params.md"]}
+{"id": "q27", "category": "tutorial", "query": "How do I read cookies using Cookie parameters in FastAPI?", "expected_sources": ["tutorial/cookie-params.md"]}
+{"id": "q28", "category": "tutorial", "query": "How do I enable CORS using CORSMiddleware in FastAPI?", "expected_sources": ["tutorial/cors.md"]}
+{"id": "q29", "category": "tutorial", "query": "How do I configure SQLModel or SQL databases in a FastAPI app?", "expected_sources": ["tutorial/sql-databases.md"]}
+{"id": "q30", "category": "tutorial", "query": "How do I run tasks after returning a response using BackgroundTasks?", "expected_sources": ["tutorial/background-tasks.md"]}
+{"id": "q31", "category": "tutorial", "query": "How do I add custom HTTP middleware in FastAPI?", "expected_sources": ["tutorial/middleware.md"]}
+{"id": "q32", "category": "tutorial", "query": "How do I serve static files using StaticFiles in FastAPI?", "expected_sources": ["tutorial/static-files.md"]}
+{"id": "q33", "category": "tutorial", "query": "How do I split a larger FastAPI app into routers with APIRouter?", "expected_sources": ["tutorial/bigger-applications.md"]}
+{"id": "q34", "category": "exact_api", "query": "How do I use Depends for dependency injection in FastAPI?", "expected_sources": ["tutorial/dependencies/index.md"]}
+{"id": "q35", "category": "exact_api", "query": "How do I use a Python class as a dependency in FastAPI?", "expected_sources": ["tutorial/dependencies/classes-as-dependencies.md"]}
+{"id": "q36", "category": "exact_api", "query": "How do I chain sub-dependencies with Depends in FastAPI?", "expected_sources": ["tutorial/dependencies/sub-dependencies.md"]}
+{"id": "q37", "category": "exact_api", "query": "How do I apply global dependencies to the entire FastAPI application?", "expected_sources": ["tutorial/dependencies/global-dependencies.md"]}
+{"id": "q38", "category": "exact_api", "query": "How do I use yield inside a FastAPI dependency for cleanup?", "expected_sources": ["tutorial/dependencies/dependencies-with-yield.md"]}
+{"id": "q39", "category": "exact_api", "query": "How do I implement JWT bearer token authentication with OAuth2 in FastAPI?", "expected_sources": ["tutorial/security/oauth2-jwt.md"]}
+{"id": "q40", "category": "tutorial", "query": "How do I retrieve the current authenticated user via Depends?", "expected_sources": ["tutorial/security/get-current-user.md"]}
+{"id": "q41", "category": "tutorial", "query": "How do I handle multiple response schemas like UserIn and UserOut?", "expected_sources": ["tutorial/extra-models.md"]}
+{"id": "q42", "category": "advanced", "query": "How do I build real-time WebSocket endpoints in FastAPI?", "expected_sources": ["advanced/websockets.md"]}
+{"id": "q43", "category": "advanced", "query": "How do I return HTMLResponse, StreamingResponse, or FileResponse?", "expected_sources": ["advanced/custom-response.md"]}
+{"id": "q44", "category": "advanced", "query": "How do I mount sub-applications in FastAPI?", "expected_sources": ["advanced/sub-applications.md"]}
+{"id": "q45", "category": "advanced", "query": "How do I load environment variables with pydantic-settings in FastAPI?", "expected_sources": ["advanced/settings.md"]}
+{"id": "q46", "category": "advanced", "query": "How do I run async endpoint tests using httpx AsyncClient?", "expected_sources": ["advanced/async-tests.md"]}
+{"id": "q47", "category": "advanced", "query": "How do I render Jinja2 HTML templates in FastAPI?", "expected_sources": ["advanced/templates.md"]}
+{"id": "q48", "category": "advanced", "query": "How do I return custom headers or cookies directly using Response?", "expected_sources": ["advanced/response-headers.md", "advanced/response-cookies.md"]}
+{"id": "q49", "category": "deployment", "query": "How do I deploy a FastAPI app inside a Docker container?", "expected_sources": ["deployment/docker.md"]}
+{"id": "q50", "category": "deployment", "query": "How do I run FastAPI behind HTTPS and a proxy in production?", "expected_sources": ["deployment/https.md"]}
