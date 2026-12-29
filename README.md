@@ -98,6 +98,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics
 
 ### Milestone 6: 50-Query Evaluation, `NDCG@k`, Multi-Format Parsers & Judge
 
+![Reranker N=20 vs N=50 Benchmark](assets/reranker-n20-vs-n50.png)
+
 Expanded the 20-query eval set with 30 verified FastAPI doc queries (`eval/golden_queries_50.jsonl`) plus 8 out-of-domain queries (`eval/ood_queries.jsonl`), and added `ndcg_at_k`, multi-format ingestion (`.md`, `.txt`, `.csv`, `.json`, `.pdf` via PyMuPDF), and `rag_bench.judge` (OpenAI-compatible rubric with deterministic token-overlap fallback; these new modules are covered by offline unit tests rather than a live LLM eval run).
 
 | Stage (`N=50`) | Hit@1 | Hit@5 | MRR@5 | Rec@10 | p50 ms | p95 ms |
