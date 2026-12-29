@@ -75,6 +75,7 @@ python -m rag_bench.pg_bench --dsn $env:DATABASE_URL --queries eval/golden_queri
 ```powershell
 uvicorn rag_bench.api:app --host 127.0.0.1 --port 8000
 ```
+*(Uses the $env:... variables from Step 5 in the same terminal; otherwise falls back to NumPy + in-memory cache.)*
 
 Or run the full Compose stack (`api` connects to `postgres:5432` and `redis:6379` on the Docker network):
 
@@ -85,10 +86,10 @@ docker compose --profile app up --build -d
 Smoke-test endpoints (PowerShell):
 
 ```powershell
-Invoke-RestMethod [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
-Invoke-RestMethod -Method Post -Uri [http://127.0.0.1:8000/query](http://127.0.0.1:8000/query) -ContentType "application/json" -Body '{"query":"How do I use OAuth2PasswordBearer with scopes?"}'
-Invoke-RestMethod -Method Post -Uri [http://127.0.0.1:8000/query](http://127.0.0.1:8000/query) -ContentType "application/json" -Body '{"query":"What is the capital of Mars?"}'
-Invoke-RestMethod [http://127.0.0.1:8000/metrics](http://127.0.0.1:8000/metrics)
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/query -ContentType "application/json" -Body '{"query":"How do I use OAuth2PasswordBearer with scopes?"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/query -ContentType "application/json" -Body '{"query":"What is the capital of Mars?"}'
+Invoke-RestMethod http://127.0.0.1:8000/metrics
 ```
 
 ---
@@ -136,7 +137,7 @@ Exposed the pipeline via FastAPI (`POST /query`, `GET /health`, `GET /ready`, `G
 **Live smoke test (`backend=pgvector`, `cache_backend=redis`, `reranker_loaded=True`):**
 - **`OAuth2PasswordBearer` query:** `refused=False`, `generation_mode=extractive_fallback`, `top_rerank_score=7.2014`, 2 valid citations (`advanced/security/oauth2-scopes.md_p0_c0`, `tutorial/security/simple-oauth2.md_p0_c2`), 0 invalid citations, `total_ms=767.74` (`embed=36.84`, `retrieve=19.78`, `rerank=708.28`, `generate=0.41`).
 - **`What is the capital of Mars?`:** `refused=True`, `generation_mode=refused`, `top_rerank_score=-11.39`, `total_ms=490.45` (`embed=8.51`, `retrieve=26.27`, `rerank=453.81`).
-- *(Both smoke-test queries were distinct `cache_status=miss` requests; Redis `exact_hit` / `semantic_hit` isolation is currently verified in unit tests via the in-memory backend.)*
+- **Redis cache verification (port `6380`, 5 requests, `errors=0`):** `cache_hit_rate=0.6` (`1` `exact_hit`, `2` `semantic_hit`), `p50_ms=27.91`, `p95_ms=937.91`. Cold `miss` took `937.91 ms` (`rerank=729.81 ms`); a second distinct phrasing (`"How to configure OAuth2PasswordBearer scopes in FastAPI?"`) missed at `778.31 ms`; `exact_hit` took `27.91 ms` (similarity `1.0`, `embed=25.69 ms`, `2.22 ms` post-embed); `semantic_hit` took `12.81 ms` (similarity `0.9984`, `embed=9.87 ms`, `2.94 ms` post-embed) and `11.09 ms` (similarity `0.9983`, `embed=9.24 ms`, `1.85 ms` post-embed).
 
 ---
 
@@ -261,7 +262,7 @@ enterprise-rag-bench/
 - [x] Strip MkDocs `{ #... }` anchors from `section_path` and add BM25 stopword cleanup
 - [x] Add an ONNX Cross-Encoder reranker over top-20 RRF candidates (`child` vs. `parent`)
 - [x] Benchmark `pgvector` HNSW recall against the exact NumPy cosine baseline
-- [ ] Capture live Redis `exact_hit` / `semantic_hit` latency metrics on port `6380`
+- [x] Capture live Redis `exact_hit` / `semantic_hit` latency metrics on port `6380`
 - [ ] Test smaller reranker pools/models to cut CPU rerank latency and inspect `q41` (`tutorial/extra-models.md`)
 - [ ] Run `rag_bench.judge` with a live LLM endpoint across `eval/golden_queries_50.jsonl`
 - [ ] Benchmark high-selectivity filtered HNSW (`iterative_scan=off` vs. `relaxed_order`) on a larger corpus
